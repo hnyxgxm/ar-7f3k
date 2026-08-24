@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>机场推荐 · 实测精选</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-deep: #1d4ed8;
+    --gold: #b45309;
+    --green: #059669;
+    --shadow: 0 2px 12px rgba(15, 23, 42, .06);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 顶栏 ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255,255,255,.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .topbar .inner {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .trust-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--green);
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 999px;
+    padding: 3px 11px;
+    font-weight: 600;
+  }
+
+  /* ===== 说明条 ===== */
+  .intro {
+    max-width: 880px;
+    margin: 22px auto 0;
+    padding: 0 20px;
+  }
+  .intro h1 { font-size: 21px; font-weight: 800; letter-spacing: .3px; }
+  .intro p  { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .intro b  { color: var(--ink); }
+
+  /* ===== 列表 ===== */
+  .layout {
+    max-width: 880px;
+    margin: 18px auto 0;
+    padding: 0 20px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .card {
+    position: relative;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 24px;
+    transition: transform .15s ease, box-shadow .15s ease;
+    overflow: hidden;
+  }
+  .card.clickable { cursor: pointer; }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(15,23,42,.12);
+  }
+  /* 本期最推荐 */
+  .card.featured {
+    border: 1.5px solid #bfdbfe;
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 34%);
+    box-shadow: 0 4px 18px rgba(37,99,235,.12);
+  }
+  .ribbon {
+    position: absolute;
+    top: 14px;
+    right: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-deep);
+    background: #dbeafe;
+    padding: 3px 12px 3px 14px;
+    border-radius: 999px 0 0 999px;
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .rank {
+    font-size: 26px;
+    font-weight: 800;
+    color: #cbd5e1;
+    letter-spacing: -.5px;
+    line-height: 1;
+  }
+  .card.featured .rank { color: var(--accent); opacity: .55; }
+  .name { font-size: 19px; font-weight: 800; }
+  .badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    align-self: center;
+  }
+  .badge.top   { color: var(--gold);     background: #fef3c7; }
+  .badge.plus  { color: #fff;            background: var(--green); }
+  .badge.new   { color: #475569;         background: #e2e8f0; }
+  .desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .desc b { color: var(--ink); }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .meta .item {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .meta .item b {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .meta .item.price b { color: var(--accent); }
+  .footer-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .reg-btn {
+    color: #fff;
+    background: var(--accent);
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    transition: background .15s, transform .15s;
+  }
+  .card:hover .reg-btn { background: var(--accent-deep); transform: translateX(2px); }
+
+  footer.page {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12.5px;
+    margin: 8px 20px 40px;
+  }
+
+  @media (max-width: 720px) {
+    .layout, .intro { padding-left: 14px; padding-right: 14px; }
+    .topbar .inner { height: 50px; }
+    .trust-tag { display: none; }
+    .meta { grid-template-columns: 1fr 1fr; }
+    .footer-line { flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
+    .reg-btn { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="inner">
+    <div class="brand">📡 机场推荐</div>
+    <span class="trust-tag">✓ 人工核验 · 定期测活</span>
+  </div>
+</div>
+
+<div class="intro">
+  <h1>精选稳定机场，按需选用</h1>
+  <p>以下均为<b>实际在用</b>的服务，注册、套餐与资费以各官网实时为准 · 最近更新：<b>2026-08</b></p>
+</div>
+
+<div class="layout" id="list"></div>
+
+<footer class="page">
+  本页为个人使用体验整理，不构成任何承诺 · 数据以各机场官网为准
+</footer>
+
+<script>
+/* =====================================================================
+ * 机场数据:加新机场只需往这里加一条
+ * ---------------------------------------------------------------------
+ * name 名称 | regurl 推广注册链接(必填)
+ * badge 角标文字 | badgeType: featured/top/plus/new
+ * desc 简介(支持<b>/<br>)
+ * meta 四格 [{label, value, price?:true}]  price:true 则数值高亮
+ * foot 底部左侧一句话 | featured true 则整卡高亮+丝带
+ * ===================================================================*/
+const AIRPORTS = [
+  {
+    name: "NOW",
+    badge: "TOP · 独享家宽",
+    badgeType: "top",
+    featured: true,
+    desc: "<b>家宽专线 17 地区覆盖</b> · AI 全解锁 · 高峰期不降速<br>运营 2 年+, 电信/联通/移动都友好, 高清视频秒开。轻量 30GB 起步, 旗舰 5120GB 全速。",
+    meta: [
+      { label: "起步价",     value: "¥39.90/月", price: true },
+      { label: "流量额度",   value: "30–5120GB / 月" },
+      { label: "家宽覆盖",   value: "17 地区" },
+      { label: "速度",       value: "500Mb–2Gb" },
+    ],
+    foot: "24h 在线客服 · 全端支持",
+    regurl: "https://www.noww.cc/#/register?code=t21QvAH2",
+  },
+  {
+    name: "狗狗加速",
+    badge: "免费试用 3 天",
+    badgeType: "plus",
+    desc: "注册即送 <b>3 天免费试用</b>; 家宽专线 + IPLC 双线路, 晚高峰稳定; 支持 QUIC 新协议; 流媒体全面解锁 4K 秒开, 不限速; 充值满 100 返 10。",
+    meta: [
+      { label: "起步价",     value: "¥28.80/月", price: true },
+      { label: "流量额度",   value: "100–8192GB / 月" },
+      { label: "协议",       value: "QUIC / 多协议" },
+      { label: "优惠",       value: "满 100 送 10" },
+    ],
+    foot: "不限速 · 全端支持",
+    regurl: "https://go.dginv.click/#/register?code=EjnO0k1K",
+  },
+  {
+    name: "讯飞云",
+    badge: "低至 ¥6/月",
+    badgeType: "plus",
+    desc: "<b>AI 全解锁 GPT/Gemini/Claude</b> · 流媒体全解锁 · L2 白银 ¥6/月(100G) 轻量入门; L3 爆款年卡 ¥78/年, 每月 200G 按月重置, 峰值 1000Mbps, 6 设备; 2000G 大流量年包 ¥99, 设备数不限制。",
+    meta: [
+      { label: "起步价",     value: "¥6/月", price: true },
+      { label: "年卡",       value: "¥78 / 200G月重置" },
+      { label: "网速峰值",   value: "100–1000Mbps" },
+      { label: "设备数",     value: "3–6 / 不限" },
+    ],
+    foot: "AI 全解锁 · 支持年付/2年付/3年付",
+    regurl: "https://baidu168.cc/#/register?code=5aezU1lT",
+  },
+  {
+    name: "新谷歌V2",
+    badge: "优惠码: 新谷歌888",
+    badgeType: "plus",
+    desc: "<b>GPT/Gemini/Claude 首选</b> · 全球多国 100+ 节点 · 原生 IP 中转高速节点。L3 名震江湖年卡 ¥79.8/年, 每月 200G 按月重置, 峰值 1000Mbps, 6 设备; 开心年卡 ¥59.8/年(1000G); 还有 ¥29.8 永久套餐(100G 用完为止)。",
+    meta: [
+      { label: "起步价",     value: "¥15.8/月", price: true },
+      { label: "年卡",       value: "¥59.8–79.8" },
+      { label: "网速峰值",   value: "500–1000Mbps" },
+      { label: "节点规模",   value: "全球 100+" },
+    ],
+    foot: "TK/Netflix 等流媒体全解锁 · 全端可用",
+    regurl: "https://pumpkin369.cc/#/register?code=XNn2WMQ0",
+  },
+  {
+    name: "蓝星云",
+    badge: "不限速 · 5 设备",
+    badgeType: "plus",
+    desc: "<b>顶级三网优化专线</b> · 最大下载速度不限制 · 解锁流媒体及 ChatGPT/Gemini/Claude/Grok。VIP 体验 ¥12.9/月(120G); 特惠年付流量包 ¥63.8/年(650G, 购买日自动重置); 官方永久网址 88yun.cc。",
+    meta: [
+      { label: "起步价",     value: "¥12.90/月", price: true },
+      { label: "特惠年包",   value: "¥63.80 / 650G" },
+      { label: "设备数",     value: "5 台同用" },
+      { label: "速度",       value: "无限制" },
+    ],
+    foot: "三网优化专线 · 全端支持",
+    regurl: "https://88yun.lvnty.top/#/register?code=MwaA5gzz",
+  },
+];
+
+/* ===================== 渲染逻辑 ===================== */
+function render() {
+  const box = document.getElementById("list");
+  let html = "";
+  AIRPORTS.forEach((a, i) => {
+    const metaHtml = a.meta.map(m =>
+      `<div class="item${m.price ? " price" : ""}"><span>${m.label}</span><b>${m.value}</b></div>`).join("");
+    html += `
+    <article class="card clickable${a.featured ? " featured" : ""}">
+      ${a.featured ? `<span class="ribbon">★ 本期最推荐</span>` : ""}
+      <div class="head">
+        <span class="rank">${String(i + 1).padStart(2, "0")}</span>
+        <span class="name">${a.name}</span>
+        <span class="badge ${a.badgeType || "new"}">${a.badge || ""}</span>
+      </div>
+      <p class="desc">${a.desc}</p>
+      <div class="meta">${metaHtml}</div>
+      <div class="footer-line">
+        <span>${a.foot || ""}</span>
+        <span class="reg-btn">前往注册 →</span>
+      </div>
+    </article>`;
+  });
+  box.innerHTML = html;
+
+  box.querySelectorAll(".card").forEach((card, i) => {
+    card.addEventListener("click", () => {
+      const url = AIRPORTS[i].regurl;
+      if (url) window.open(url, "_blank");
+    });
+  });
+}
+render();
+</script>
+</body>
+</html>
